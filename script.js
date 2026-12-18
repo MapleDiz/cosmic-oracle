@@ -554,6 +554,126 @@ function switchSection(route) {
     mounted.add(route);
   }
 }
+function setupYear() {
+  const form=$("profileForm");
+  if (!form.insertAdjacentHTML) return;
+  const css=document.createElement("style");
+  css.textContent=`
+    .annual{border:1px solid #dcb87a99;border-radius:16px;background:linear-gradient(112deg,#53385755,#96683522);color:#ffe0a6;font-weight:600;min-height:48px;width:100%;margin:12px auto;padding:10px;font-size:16px}
+    .annual:hover,.annual:focus-visible{background:#564165}
+    #yearBox{box-sizing:border-box;width:min(94vw,480px);padding:16px 18px 22px;margin:auto;color:#f8f2ff;border-radius:24px;overflow:auto;overscroll-behavior:contain}
+    #yearBox h2{font:normal 25px/1.2 Georgia,serif;overflow-wrap:anywhere;padding:4px 38px 14px 0}
+    #yearCanvas{display:block;width:100%;height:auto;border-radius:15px}
+    #yearBox p{margin:11px 0;font-size:15px;line-height:1.45}
+    #yearBox b{color:#f6d69d}
+    #yearBox small{display:block;color:#cebfdf;text-align:center;margin:10px auto;font-size:13px}
+    #yearBox .primary-button{margin:12px auto 4px;text-decoration:none}
+    #yearBox .tools{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:6px}
+    #yearBox .tools>*{font-size:14px;color:#dfcafa;text-decoration:underline;padding:10px 4px}
+    #yearBox textarea{width:100%;font-size:16px}
+  `;
+  document.head.append(css);
+  form.querySelector(".primary-button").insertAdjacentHTML("afterend",'<button type="submit" class="annual" id="yearStart">✦ Мой прогноз на 2027 год</button>');
+  $("resultScreen").querySelector(".periods").insertAdjacentHTML("beforebegin",'<button type="button" class="annual" id="yearAgain">✦ Мой прогноз на 2027 год</button>');
+  document.body.insertAdjacentHTML("beforeend",`<dialog id="yearBox" aria-labelledby="yearHeader">
+    <form method="dialog"><button aria-label="Закрыть прогноз">×</button></form>
+    <h2 id="yearHeader"></h2>
+    <canvas id="yearCanvas" width="1080" height="1200" role="img"></canvas>
+    <small>Друзья увидят карточку и ссылку. Имя и дата рождения останутся у тебя.</small>
+    <a class="primary-button" id="yearShare" href="index.html?share=2027">Поделиться с друзьями</a>
+    <div class="tools"><button id="yearCopy" type="button">Скопировать текст</button><a id="yearSave" download="Cosmic-Oracle-2027.png">Скачать карточку</a></div>
+    <textarea id="yearFallback" aria-label="Прогноз для копирования" hidden readonly rows="5"></textarea>
+    <small role="status" id="yearStatus"></small>
+    <p><b>Любовь · </b><span id="yLove"></span></p>
+    <p><b>Работа · </b><span id="yWork"></span></p>
+    <p><b>Деньги · </b><span id="yMoney"></span></p>
+    <small>Прогноз для развлечения. Выбор за тобой.</small>
+  </dialog>`);
+  const box=$("yearBox"), canvas=$("yearCanvas"),native=location.hostname==="appassets.androidplatform.net";
+  const link="https://maplediz.github.io/cosmic-oracle/#2027";
+  const themes=[
+    ["Первый шаг","Идея, которую ты долго откладываешь, найдёт первых сторонников."],
+    ["Свой ритм","Когда в расписании появится свободный вечер, найдётся и дело по душе."],
+    ["Новые лица","Случайный разговор может стать началом крепкой дружбы."],
+    ["Тёплый дом","В твоём доме появится традиция, ради которой захочется собираться чаще."],
+    ["Время сиять","Покажи то, что умеешь. Кто-то давно ищет именно такой талант."],
+    ["Ясный план","Одна небольшая привычка освободит время для большой мечты."],
+    ["Вместе легче","Общее увлечение сблизит тебя с человеком, которого ты давно знаешь."],
+    ["Новый сюжет","У старого увлечения появится неожиданное продолжение."],
+    ["За горизонтом","Короткая поездка подарит идею, которую захочется привезти домой."],
+    ["Признание","То, чему ты терпеливо учишься, наконец пригодится в важном деле."],
+    ["Смелый поворот","Необычное приглашение поможет открыть в себе новую способность."],
+    ["Свой голос","Стоит рассказать о своей мечте, и найдётся тот, кто захочет помочь."]
+  ];
+  const love=["Зимой предложи прогулку вдвоём. В дороге легче сказать то, что давно на сердце.","Весной друзья могут познакомить тебя с интересным человеком. Соглашайся на встречи в небольшой компании.","Летом вернись в любимое место с близким человеком. У вас появится общее воспоминание.","Осенью долгий разговор прояснит, чего вы оба ждёте от отношений.","Весной попробуй новое хобби в компании. Симпатия может начаться с общего дела.","В декабре порадуй близкого человека письмом от руки. Его могут сохранить на годы."];
+  const work=["В феврале покажи черновик своей идеи. Ранний отзыв поможет избежать переделок.","В апреле напомни о себе давнему знакомому. У него может найтись интересный проект.","Летом попробуй взять задачу, которую раньше поручали другим. Попроси коллегу подсказать первый шаг.","В сентябре появится повод обсудить новую роль. Собери примеры своих лучших работ.","В мае освой один полезный инструмент. Уже к лету он может сэкономить тебе несколько часов в неделю.","В ноябре поделись опытом с новичком. Его вопросы помогут по-новому увидеть привычное дело."];
+  const money=["В январе проверь подписки. Из небольших ежемесячных трат может набраться сумма на подарок.","Перед летними поездками выдели отдельную сумму на спонтанные покупки.","Осенью может вернуться старый заказчик. Сразу договорись об объёме работы и оплате.","Весной сравни цены на давнюю мечту. Так легче понять, какая скидка реальная.","Крупную покупку лучше обсудить заранее. У близких может найтись более простой вариант.","В конце лета пересмотри регулярные расходы. Одну услугу, возможно, уже пора отключить."];
+  let text="";
+  function draw(sign,title,phrase,seed) {
+    const c=canvas.getContext("2d"), g=c.createLinearGradient(0,0,350,1200);
+    g.addColorStop(0,"#0b112e");g.addColorStop(.64,"#382661");g.addColorStop(1,"#141330");
+    c.fillStyle=g;c.fillRect(0,0,1080,1200);
+    const glow=c.createRadialGradient(540,372,20,540,372,510);
+    glow.addColorStop(0,"#ad83ed99");glow.addColorStop(1,"#61449800");
+    c.fillStyle=glow;c.fillRect(0,0,1080,1000);
+    const gold="#ffdfa1";
+    function star(x,y,r){c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,d=i%2?r*.23:r;c.lineTo(x+Math.sin(a)*d,y+Math.cos(a)*d)}c.closePath();c.fill()}
+    for(let i=0;i<235;i++){const n=hash(seed+"-"+i);c.fillStyle=i%3?"#fff7e6a1":"#fad691";star(45+n%990,48+(n>>>12)%560,i%19?2+n%4:9+n%10)}
+    c.strokeStyle="#dfbd8577"; c.lineWidth=2;c.strokeRect(29,29,1022,1142);
+    c.beginPath();c.arc(540,412,258,Math.PI,2*Math.PI);c.stroke();
+    c.fillStyle=gold;star(540,154,26);star(279,412,16);star(801,412,16);
+    c.textAlign="center";
+    function line(s,y,size,color=gold,font="Georgia,serif"){c.fillStyle=color;c.font=size+"px "+font;c.fillText(s,540,y,918)}
+    line("C O S M I C    O R A C L E",104,32,gold,"sans-serif");
+    line("2027",405,187,"#fff3cf");line(sign.toUpperCase(),505,43,gold,"sans-serif");
+    line(title,671,85,"#fff8ed");
+    c.font="48px sans-serif";const lines=[];let s="";
+    for(const word of phrase.split(" ")){if(c.measureText(s+" "+word).width>870){lines.push(s);s=""}s+=(s?" ":"")+word}
+    lines.push(s);lines.forEach((v,i)=>line(v,811+(i-(lines.length-1)/2)*62,48,"#faf5ff","sans-serif"));
+    c.fillStyle=gold;star(540,981,23);
+    line("Узнай свой прогноз",1069,38);line("maplediz.github.io/cosmic-oracle",1125,32,"#e1d4fa","sans-serif");
+    canvas.setAttribute("aria-label",sign+". 2027. "+title+". "+phrase);
+  }
+  function show() {
+    if(!profile)return;
+    const sign=signsByKey[profile.zodiac],key="2027|"+profile.name.toLowerCase()+"|"+profile.birthDate;
+    const choose=(a,k)=>a[hash(k+key+"|"+k)%a.length];
+    const [title,phrase]=themes[(zodiac.indexOf(sign)+hash(key+"theme")%4*3)%12];
+    $("yearHeader").textContent=profile.name+", твой 2027 год";
+    $("yLove").textContent=choose(love,"heart");
+    $("yWork").textContent=choose(work,"project");
+    $("yMoney").textContent=choose(money,"wallet");
+    draw(sign.name,title,phrase,hash(key));
+    text=sign.name+" · 2027 ✦ "+title+"\n"+phrase+"\n\nУзнай свой прогноз в Cosmic Oracle\n"+link;
+    $("yearFallback").hidden=true;$("yearStatus").textContent="";
+    if(native)$("yearSave")?.remove();else $("yearSave").href=canvas.toDataURL();
+    box.showModal();box.scrollTop=0;
+  }
+  async function copy(){
+    try{await navigator.clipboard.writeText(text);$("yearStatus").textContent="Прогноз и ссылка скопированы."}
+    catch{const a=$("yearFallback");a.value=text;a.hidden=false;a.focus();a.select();$("yearStatus").textContent="Скопируй выделенный текст."}
+  }
+  $("yearCopy").onclick=copy;
+  if(!native) $("yearShare").onclick=async e=>{
+    e.preventDefault();
+    if(!navigator.share)return copy();
+    try{
+      const payload={text};
+      const file=new File([await (await fetch($("yearSave").href)).blob()],"Cosmic-Oracle-2027.png",{type:"image/png"});
+      if(navigator.canShare?.({files:[file]}))payload.files=[file];
+      await navigator.share(payload);
+    }catch(err){if(err.name!=="AbortError")copy()}
+  };
+  $("yearAgain").onclick=show;
+  form.addEventListener("submit",e=>{if(e.submitter===$("yearStart")&& !$("resultScreen").hidden)show()});
+  box.addEventListener("close",()=>{$("yearFallback").value="";text="";});
+  if(location.hash==="#2027"){
+    form.querySelector("h2").textContent="Твой 2027 год";
+
+    const regular=form.querySelector(".primary-button");
+    regular.before($("yearStart"));regular.textContent="Обычный прогноз";
+  }
+}
 function init() {
   const followHash = () => switchSection(location.hash.slice(1));
   sections.forEach(([id,,route],index)=>{
@@ -615,6 +735,7 @@ function init() {
       updateSign();
     }
   } catch { /* Optional local profile. */ }
+  setupYear();
   followHash();
   if (matchMedia("(pointer:fine) and (prefers-reduced-motion:no-preference)").matches) {
     window.addEventListener("pointermove",e=>{
