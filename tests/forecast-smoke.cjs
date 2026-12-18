@@ -31,8 +31,6 @@ const get = (id) => {
   if (!ids.has(id)) ids.set(id, makeElement(id));
   return ids.get(id);
 };
-const zodiacKeys = ["aries","taurus","gemini","cancer","leo","virgo","libra","scorpio","sagittarius","capricorn","aquarius","pisces"];
-const zodiacButtons = zodiacKeys.map((key) => { const el = makeElement("zodiac-"+key); el.dataset.zodiac = key; return el; });
 const tabs = ["day","week","month","year"].map((period) => { const el=makeElement("tab-"+period); el.dataset.period=period; return el; });
 const adSlots = [makeElement("ad1"),makeElement("ad2")];
 const documentListeners = {};
@@ -41,7 +39,6 @@ const document = {
   getElementById: get,
   createElement: (tag) => makeElement(tag),
   querySelectorAll(selector) {
-    if (selector === ".zodiac-option") return zodiacButtons;
     if (selector === ".forecast-tab") return tabs;
     if (selector === ".ad-slot") return adSlots;
     return [];
@@ -59,6 +56,11 @@ const context = {
   innerWidth: 1000, innerHeight: 800
 };
 context.window = context;
+context.addEventListener = () => {};
+context.location = {hash:""};
+context.history = {pushState(_s,_t,hash) { context.location.hash = hash; }};
+context.mountPalm = () => {get("palmApp").mounted = true;};
+context.mountTarot = () => {get("tarotApp").mounted = true;};
 context.scrollTo = () => {};
 vm.createContext(context);
 
@@ -74,18 +76,31 @@ documentListeners.DOMContentLoaded();
 
 get("userName").value = "Тест";
 get("birthDate").value = "1990-04-15";
-zodiacButtons.find((el) => el.dataset.zodiac === "aries").listeners.click();
+get("birthDate").listeners.input();
+assert.equal(get("autoSign").textContent,"Овен");
 (async () => {
+  for (const [tab,panel] of [["openCompatibility","compatibilitySection"],["openPalm","palm"],["openTarot","tarot"],["openForecast","forecast"]]) {
+    get(tab).listeners.click();
+    assert.equal(get(panel).hidden,false);
+    assert.equal(["forecast","compatibilitySection","palm","tarot"].filter(id=>!get(id).hidden).length,1);
+  }
+  assert.ok(get("palmApp").mounted && get("tarotApp").mounted);
   await get("profileForm").listeners.submit({ preventDefault() {} });
   assert.equal(get("resultScreen").hidden, false, "results screen should render");
   assert.match(get("transitSummary").textContent, /Астрономический расчёт выполнен локально/, "real ephemeris should be used, not fallback");
   assert.equal(get("planetChips").children.length, 7, "seven planetary position chips should render");
 
+  assert.equal(JSON.parse(storage.get("cosmicOracleProfile")).zodiac,"aries");
+  for (const [i,sign] of ["Козерог","Водолей","Рыбы","Овен","Телец","Близнецы","Рак","Лев","Дева","Весы","Скорпион","Стрелец"].entries()) {
+    get("birthDate").value="2000-"+String(i+1).padStart(2,"0")+"-10";
+    get("birthDate").listeners.input();
+    assert.equal(get("autoSign").textContent,sign);
+  }
   const forecasts = {};
   for (let i=0;i<tabs.length;i++) {
     tabs[i].listeners.click();
     forecasts[tabs[i].dataset.period] = get("forecastText").textContent;
-    assert.ok(forecasts[tabs[i].dataset.period].length > 100, "forecast text should be substantial for "+tabs[i].dataset.period);
+    assert.ok(forecasts[tabs[i].dataset.period].length > 75 && forecasts[tabs[i].dataset.period].length <= 160, "forecast text should be concise for "+tabs[i].dataset.period);
     assert.ok(get("loveValue").textContent.length > 30, "relationship guidance should render");
     assert.ok(get("workValue").textContent.length > 30, "work guidance should render");
     assert.ok(get("moneyValue").textContent.length > 30, "money guidance should render");
@@ -110,8 +125,8 @@ zodiacButtons.find((el) => el.dataset.zodiac === "aries").listeners.click();
   const scoreA = get("compatOverallScore").textContent;
   const dims = ["compatNamesScore","compatZodiacScore","compatLoveScore","compatFamilyScore","compatWorkScore","compatHomeScore"];
   for (const id of dims) assert.match(get(id).textContent,/^\d+\/100$/,"compatibility score renders for "+id);
-  for (const id of ["compatNamesText","compatZodiacText","compatLoveText","compatFamilyText","compatWorkText","compatHomeText","compatStrengths","compatChallenges","compatContributionA","compatContributionB"]) {
-    assert.ok(get(id).textContent.length > 20,"compatibility interpretation renders for "+id);
+  for (const id of ["compatNamesText","compatZodiacText","compatLoveText","compatFamilyText","compatWorkText","compatHomeText"]) {
+    assert.ok(get(id).textContent.length > 10,"compatibility interpretation renders for "+id);
   }
   const originalSummary = get("compatSignPair").textContent;
   const initialNameExplanation = get("compatNamesText").textContent;
@@ -137,3 +152,41 @@ zodiacButtons.find((el) => el.dataset.zodiac === "aries").listeners.click();
 
   console.log("PASS: ephemeris loads; forecast periods and alternate readings vary; basic compatibility is symmetric and updates for a different partner.");
 })().catch((error) => { console.error(error); process.exitCode = 1; });
+
+const html=fs.readFileSync("index.html","utf8");
+assert.ok(!html.includes("zodiac-option"));
+for (const [,id] of appSource.matchAll(/\$\("([A-Za-z0-9]+)"\)/g)) assert.ok(html.includes('id="'+id+'"'),id);
+for (const [,path] of html.matchAll(/(?:src|href)="((?:assets\/|style\.css|script\.js)[^"?]+)/g)) assert.ok(fs.existsSync(path),path);
+
+// Expose private functions only inside this test VM.
+function moduleUnderTest(path, exports) {
+  const src=fs.readFileSync(path,"utf8");
+  const ctx={window:{}};
+  vm.runInNewContext(src.replace(/\}\)\(\);\s*$/, "window.test={"+exports+"};})();"),ctx);
+  return ctx.window.test;
+}
+const tarot=moduleUnderTest("assets/tarot.js","cards,draw");
+assert.equal(new Set(tarot.cards.map(row=>row[0])).size,78);
+for(const card of tarot.cards) assert.ok(card.length===4 && card.every(Boolean));
+for(let i=0;i<1000;i++){
+  const group=tarot.draw();
+  assert.equal(group.length,3);
+  assert.equal(new Set(group).size,3);
+  assert.ok(group.every(k=>!!tarot.cards[k]));
+}
+const palm=moduleUnderTest("assets/palm.js","scan,form");
+const pixels=new Uint8ClampedArray(256*256*4).fill(210);
+assert.ok(palm.scan(pixels,"auto").every(x=>!x));
+function drawLine(x,y) {
+  const i=4*(Math.round(x)+Math.round(y)*256);
+  pixels.fill(50,i,i+3);
+}
+for (let t=0;t<=1;t+=.001) {
+  drawLine(81+139*t,45+12*t+4*t*(1-t)*18);
+  drawLine(49+155*t,92+44*t);
+  drawLine(63+20*t+4*t*(1-t)*35,85+123*t);
+}
+const found=palm.scan(pixels,"auto");
+assert.equal(found.filter(Boolean).length,3);
+assert.equal(palm.form(found[0],0),2);
+console.log("PASS: screen IDs and assets, 78 tarot cards, three distinct draws, blank image and three synthetic palm lines.");

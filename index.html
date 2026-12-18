@@ -1,115 +1,91 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#070816">
-    <meta name="description" content="Cosmic Oracle — персональные астрологические прогнозы и символическая совместимость имён и знаков зодиака">
-    <title>Cosmic Oracle — прогнозы и совместимость пары</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0b21">
+  <meta name="description" content="Личный астропрогноз, совместимость пары по именам и дате рождения, хиромантия по фото и расклад Таро онлайн.">
+  <title>Cosmic Oracle · Астропрогноз, совместимость, хиромантия и Таро</title>
+  <link rel="stylesheet" href="style.css?v=26-12-18a">
+  <script defer src="assets/astronomy.browser.min.js"></script>
+  <script defer src="assets/palm.js?v=26-12-18a"></script>
+  <script defer src="assets/tarot.js?v=26-12-18a"></script>
+  <script defer src="script.js?v=26-12-18a"></script>
 </head>
 <body>
-    <div class="cosmos" aria-hidden="true">
-        <div class="cosmic-art" id="cosmicArt">
-            <img src="assets/cosmic-oracle-bg.svg" alt="">
-            <div class="cosmic-parallax-nebula"></div>
-            <div class="cosmic-depth-glow"></div>
-            <div class="cosmic-art-vignette"></div>
+  <div id="cosmicArt" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#forecast" aria-label="Cosmic Oracle — на главную"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M25 3A21 21 0 1 0 45 27A18 18 0 0 1 25 3Z"/><path d="M31 4Q32 15 43 16Q32 17 31 28Q30 17 19 16Q30 15 31 4Z" fill="currentColor"/><circle cx="11" cy="28" r="1"/></svg> Cosmic Oracle</a>
+    <button id="info" type="button" aria-haspopup="dialog"><span>?</span> Как это работает</button>
+  </header>
+  <main>
+    <h1>Загляни в <em>будущее</em></h1>
+    <nav role="tablist" aria-label="Разделы" class="modes">
+      <button role="tab" id="openForecast" aria-controls="forecast" aria-selected="true" tabindex="0" data-route="forecast"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="13"/><path d="M24 3V9M24 39V45M3 24H9M39 24H45M9 9L13 13M35 35L39 39M9 39L13 35M35 13L39 9M24 13Q25 23 35 24Q25 25 24 35Q23 25 13 24Q23 23 24 13Z"/><circle cx="24" cy="24" r="18" stroke-dasharray=".1 4.6" opacity=".7"/></svg><span>АСТРОПРОГНОЗ</span></button>
+      <button role="tab" id="openCompatibility" aria-controls="compatibilitySection" aria-selected="false" tabindex="-1" data-route="couple"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 41C18 36 4 27 4 16C4 6 18 4 24 15C30 4 44 6 44 16C44 27 30 36 24 41Z"/><path d="M4 28C-1 35 12 33 25 27S48 14 42 13M24 18Q24 23 29 23Q24 24 24 29Q24 24 19 23Q24 23 24 18ZM36 31V39M32 35H40"/></svg><span>ПРОВЕРИТЬ СОВМЕСТИМОСТЬ ПАРЫ</span></button>
+      <button role="tab" id="openPalm" aria-controls="palm" aria-selected="false" tabindex="-1" data-route="palm"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 45C18 38 12 36 9 29L5 22C4 19 7 17 10 20L15 25L12 9Q12 4 16 7L20 20L19 5Q21 0 24 5L25 19L27 6Q30 2 32 7L31 21L35 12Q39 9 39 14L37 29C37 36 32 38 32 45M16 25Q25 29 22 38M22 22Q27 25 33 23M29 27Q29 31 33 31Q29 31 29 36Q29 31 25 31Q29 31 29 27Z"/></svg><span>ХИРОМАНТИЯ ПО ФОТО</span></button>
+      <button role="tab" id="openTarot" aria-controls="tarot" aria-selected="false" tabindex="-1" data-route="tarot"><svg viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(-13 19 24)"><rect x="7" y="6" width="23" height="34" rx="3"/><path d="M18 12Q19 22 26 23Q19 24 18 34Q17 24 11 23Q17 22 18 12Z"/><path d="M11 11H12M25 35H26"/></g><path d="M29 6L43 10Q46 11 45 14L37 42Q36 45 33 44L21 41M35 16L39 17M37 20L38 17"/></svg><span>РАСКЛАД КАРТ ТАРО</span></button>
+    </nav>
+    <section class="panel" role="tabpanel" id="forecast" aria-labelledby="openForecast">
+      <div id="entryScreen">
+        <div class="dial" aria-hidden="true"><img src="assets/moon.svg" alt="" width="460" height="460"></div>
+        <form id="profileForm">
+          <h2>Личный прогноз</h2>
+          <p>Узнай, что ждёт тебя в любви, работе и делах.</p>
+          <label for="userName">Твоё имя</label>
+          <input id="userName" name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="Как тебя зовут?" required>
+          <label for="birthDate">Дата рождения <output id="autoSign" for="birthDate"></output></label>
+          <input id="birthDate" type="date" name="birthDate" autocomplete="bday" required>
+          <button type="submit" class="primary-button">Получить прогноз <span aria-hidden="true">✦</span></button>
+          <small class="privacy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6A4 4 0 0 1 14 6V9M10 13V14"/></svg> Данные остаются в твоём браузере</small>
+        </form>
+      </div>
+      <section id="resultScreen" hidden aria-live="polite">
+        <div class="profile-summary"><div><h2 id="resultName"></h2><small id="resultBirthInfo"></small></div><button id="editProfile" type="button">Изменить</button></div>
+        <div class="periods" aria-label="Период прогноза" role="group">
+          <button class="forecast-tab" data-period="day">На день</button>
+          <button class="forecast-tab" data-period="week">На неделю</button>
+          <button class="forecast-tab" data-period="month">На месяц</button>
+          <button class="forecast-tab" data-period="year">На год</button>
         </div>
-        <div class="stars stars-small"></div>
-        <div class="stars stars-medium"></div>
-        <div class="stars stars-large"></div>
-    </div>
-    <main class="app-shell">
-        <header class="topbar">
-            <a class="brand" href="#" aria-label="Cosmic Oracle — главная">
-                <span class="brand-mark">✦</span>
-                <span class="brand-copy"><strong>COSMIC</strong><small>ORACLE</small></span>
-            </a>
-            <div class="system-status"><span class="status-dot"></span> ASTRAL SYSTEM ONLINE</div>
-        </header>
-
-        <section class="hero" id="hero">
-            <p class="eyebrow">✦ PERSONAL STAR MAP ✦</p>
-            <h1>Загляни за<br>грань <span>звёзд</span></h1>
-            <p class="hero-copy">Твоя дата рождения уже оставила след во Вселенной. Расшифруй его и узнай,<br class="desktop-break"> что приготовили тебе звёзды.</p>
-        </section>
-
-        <aside class="ad-slot" aria-label="Рекламный блок"><span>SPONSORED LINK</span>
-            <!-- Google AdSense / РСЯ: разместите рекламный код здесь -->
-        </aside>
-
-        <section class="form-card glass-card tilt-card" id="entryScreen">
-            <div class="step-counter">01 / 03</div>
-            <h2>Создай свою<br><span>звёздную карту</span></h2>
-            <form id="profileForm" novalidate>
-                <label for="userName">ТВОЁ ИМЯ</label>
-                <input id="userName" name="name" type="text" autocomplete="given-name" maxlength="40" placeholder="Как тебя зовут?" required>
-                <label for="birthDate">ДАТА РОЖДЕНИЯ</label>
-                <input id="birthDate" name="birthDate" type="date" required>
-                <label>ТВОЙ ЗНАК ЗОДИАКА</label>
-                <div class="zodiac-grid" id="zodiacGrid" role="group" aria-label="Выбери знак зодиака">
-                    <button type="button" class="zodiac-option" data-zodiac="aries"><span>♈</span><small>Овен</small></button>
-                    <button type="button" class="zodiac-option" data-zodiac="taurus"><span>♉</span><small>Телец</small></button>
-                    <button type="button" class="zodiac-option" data-zodiac="gemini"><span>♊</span><small>Близнецы</small></button>
-                    <button type="button" class="zodiac-option" data-zodiac="cancer"><span>♋</span><small>Рак</small></button>
-                    <button type="button" class="zodiac-option" data-zodiac="leo"><span>♌</span><small>Лев</small></button>
-                    <button type="button" class="zodiac-option" data-zodiac="virgo"><span>♍</span><small>Дева</small></button>
-                    <button type="button" class="zodiac-option" data-zodiac="libra"><span>♎</span><small>Весы</small></button>
-                    <button type="button" class="zodiac-option" data-zodiac="scorpio"><span>♏</span><small>Скорпион</small></button>
-                    <button type="button" class="zodiac-option" data-zodiac="sagittarius"><span>♐</span><small>Стрелец</small></button>
-                    <button type="button" class="zodiac-option" data-zodiac="capricorn"><span>♑</span><small>Козерог</small></button>
-                    <button type="button" class="zodiac-option" data-zodiac="aquarius"><span>♒</span><small>Водолей</small></button>
-                    <button type="button" class="zodiac-option" data-zodiac="pisces"><span>♓</span><small>Рыбы</small></button>
-                </div>
-                <button class="primary-button" type="submit"><span>Узнать судьбу</span><span aria-hidden="true">↗</span></button>
-                <p class="privacy-note">✦ Данные сохраняются только в этом браузере</p>
-            </form>
-        </section>
-
-        <aside class="ad-slot ad-slot-bottom" aria-label="Рекламный блок"><span>SPONSORED LINK</span>
-            <!-- Google AdSense / РСЯ: разместите рекламный код здесь -->
-        </aside>
-
-        <section class="result-screen" id="resultScreen" hidden>
-            <div class="result-heading"><p class="eyebrow">✦ YOUR COSMIC FORECAST ✦</p><h2>Звёзды приготовили<br><span>для тебя послание</span></h2></div>
-            <div class="profile-summary glass-card"><span id="resultZodiacSymbol" class="profile-zodiac">✦</span><div><strong id="resultName">Путник</strong><small id="resultBirthInfo">Твоя звёздная карта</small></div><button id="editProfile" type="button" class="text-button">Изменить</button></div>
-            <div class="forecast-tabs" role="tablist" aria-label="Период прогноза">
-                <button class="forecast-tab active" type="button" data-period="day" role="tab" aria-selected="true">На день</button>
-                <button class="forecast-tab" type="button" data-period="week" role="tab" aria-selected="false">На неделю</button>
-                <button class="forecast-tab" type="button" data-period="month" role="tab" aria-selected="false">На месяц</button>
-                <button class="forecast-tab" type="button" data-period="year" role="tab" aria-selected="false">На год</button>
-            </div>
-            <article class="forecast-card glass-card tilt-card" id="forecastCard">
-                <div class="forecast-topline"><span id="forecastPeriodLabel">ПОСЛАНИЕ ДНЯ</span><span class="forecast-stars">✦ ✧ ✦</span></div>
-                <div class="forecast-symbol" id="forecastSymbol">☼</div>
-                <h3 id="forecastTitle">Твой момент начинается сейчас</h3>
-                <p id="forecastText"></p>
-                <div class="forecast-meta"><div><small>ЭНЕРГИЯ</small><strong id="energyValue">Высокая</strong></div><div><small>СЧАСТЛИВОЕ ЧИСЛО</small><strong id="luckyNumber">7</strong></div><div><small>ЦВЕТ ДНЯ</small><strong id="luckyColor">Аметист</strong></div></div>
-            </article>
-            <div class="insight-grid"><article class="insight-card glass-card"><span class="insight-icon">✧</span><small>КЛЮЧЕВОЕ СЛОВО</small><strong id="keywordValue">Возможность</strong></article><article class="insight-card glass-card"><span class="insight-icon">☾</span><small>СОВЕТ ВСЕЛЕННОЙ</small><strong id="adviceValue">Доверься себе</strong></article></div>
-            <section class="domain-section" aria-label="Прогноз по сферам жизни"><h3>Сферы внимания</h3><div class="domain-grid"><article class="domain-card glass-card"><span>♡</span><small>ОТНОШЕНИЯ</small><p id="loveValue"></p></article><article class="domain-card glass-card"><span>✦</span><small>РАБОТА И ЦЕЛИ</small><p id="workValue"></p></article><article class="domain-card glass-card"><span>◈</span><small>ДЕНЬГИ И РЕСУРСЫ</small><p id="moneyValue"></p></article><article class="domain-card glass-card"><span>☾</span><small>ВНУТРЕННИЙ БАЛАНС</small><p id="wellbeingValue"></p></article></div></section>
-            <section class="transit-panel glass-card" aria-live="polite"><div class="transit-heading"><small>НЕБЕСНЫЙ ФОН</small><span id="transitDate"></span></div><p id="transitSummary"></p><div class="planet-chips" id="planetChips"></div><p class="calculation-note">Расчёт выполнен по дате рождения и солнечному знаку. Без точного времени и места рождения это не полная натальная карта.</p></section>
-            <p class="astro-disclaimer">Астрология — символическая интерпретация, а не научно подтверждённый способ предсказывать события. Используй прогноз как повод для размышления, а не как замену собственным решениям.</p>
-            <button type="button" class="secondary-button compatibility-toggle" id="openCompatibility" aria-expanded="false" aria-controls="compatibilitySection">Проверить совместимость пары <span>♡</span></button>
-            <section class="compatibility-section glass-card" id="compatibilitySection" hidden>
-                <div class="compatibility-heading"><p class="eyebrow">✦ TWO STARS · ONE STORY ✦</p><h3>Совместимость <span>вашей пары</span></h3><p>Сравни имена и даты рождения — получи символический разбор сильных сторон и возможных точек притирки.</p></div>
-                <form id="compatibilityForm">
+        <article class="spotlight">
+          <small id="forecastPeriodLabel"></small>
+          <h3 id="forecastTitle"></h3>
+          <p id="forecastText"></p>
+        </article>
+        <div class="domains">
+          <article><b>Любовь</b><p id="loveValue"></p></article>
+          <article><b>Работа</b><p id="workValue"></p></article>
+          <article><b>Деньги</b><p id="moneyValue"></p></article>
+          <article><b>Настроение</b><p id="wellbeingValue"></p></article>
+        </div>
+        <details class="insights"><summary>Подробнее о прогнозе</summary>
+          <div class="luck"><span>Энергия · <b id="energyValue"></b></span><span>Число · <b id="luckyNumber"></b></span><span>Цвет · <b id="luckyColor"></b></span></div>
+          <p id="transitSummary"></p><div id="planetChips"></div>
+          <small>Знак определяется по календарю. В дни смены знака для точного расчёта нужны время и место рождения.</small>
+        </details>
+        <button type="button" class="secondary-button" id="newForecast">Другой вариант ↻</button>
+      </section>
+    </section>
+    <section id="compatibilitySection" class="panel inside" role="tabpanel" aria-labelledby="openCompatibility" hidden>
+      <h2>Совместимость пары</h2>
+      <p>Введи два имени и даты рождения. Знаки определятся сами.</p>
+      <form id="compatibilityForm">
                     <div class="compatibility-pair-grid">
                         <fieldset class="compat-person">
-                            <legend>ПЕРВЫЙ ЧЕЛОВЕК</legend>
+                            <legend>Твои данные</legend>
                             <label for="compatNameA">Имя</label>
                             <input id="compatNameA" name="nameA" type="text" maxlength="40" placeholder="Например, Анна" required>
-                            <label for="compatGenderA">Пол (необязательно)</label>
+                            <label for="compatGenderA">Пол</label>
                             <select id="compatGenderA" name="genderA"><option value="unspecified">Не указывать</option><option value="female">Женщина</option><option value="male">Мужчина</option></select>
                             <label for="compatBirthA">Дата рождения</label>
                             <input id="compatBirthA" name="birthA" type="date" required>
                         </fieldset>
                         <fieldset class="compat-person">
-                            <legend>ВТОРОЙ ЧЕЛОВЕК</legend>
+                            <legend>Данные партнёра</legend>
                             <label for="compatNameB">Имя</label>
                             <input id="compatNameB" name="nameB" type="text" maxlength="40" placeholder="Например, Александр" required>
-                            <label for="compatGenderB">Пол (необязательно)</label>
+                            <label for="compatGenderB">Пол</label>
                             <select id="compatGenderB" name="genderB"><option value="unspecified">Не указывать</option><option value="female">Женщина</option><option value="male">Мужчина</option></select>
                             <label for="compatBirthB">Дата рождения</label>
                             <input id="compatBirthB" name="birthB" type="date" required>
@@ -117,8 +93,8 @@
                     </div>
                     <button class="primary-button" type="submit"><span>Рассчитать совместимость</span><span aria-hidden="true">♡</span></button>
                 </form>
-                <div id="compatibilityResult" class="compatibility-result" hidden aria-live="polite">
-                    <div class="compatibility-score-head"><div><small>СИМВОЛИЧЕСКИЙ ИНДЕКС ПАРЫ</small><h4 id="compatOverallScore">—/100</h4></div><div class="compat-sign-pair" id="compatSignPair"></div></div>
+                <div id="compatibilityResult" tabindex="-1" class="compatibility-result" hidden aria-live="polite">
+                    <div class="compatibility-score-head"><div><small>СОВМЕСТИМОСТЬ</small><h4 id="compatOverallScore">—/100</h4></div><div class="compat-sign-pair" id="compatSignPair"></div></div>
                     <h4 id="compatTitle" class="compat-result-title">Потенциал пары</h4>
                     <p id="compatOverview" class="compat-overview"></p>
                     <div class="compatibility-scores">
@@ -129,24 +105,40 @@
                         <div><span>Работа вместе</span><strong id="compatWorkScore"></strong><p id="compatWorkText"></p></div>
                         <div><span>Совместный быт</span><strong id="compatHomeScore"></strong><p id="compatHomeText"></p></div>
                     </div>
-                    <div class="compatibility-reading-grid">
-                        <article><small>ЧТО ОБЪЕДИНЯЕТ</small><p id="compatStrengths"></p></article>
-                        <article><small>ГДЕ МОЖЕТ ПОТРЕБОВАТЬСЯ ДИАЛОГ</small><p id="compatChallenges"></p></article>
-                        <article><small>ВКЛАД ПЕРВОГО ЧЕЛОВЕКА</small><p id="compatContributionA"></p></article>
-                        <article><small>ВКЛАД ВТОРОГО ЧЕЛОВЕКА</small><p id="compatContributionB"></p></article>
-                    </div>
-                    <p class="compat-method-note" id="compatMethodNote">Индекс — условная оценка внутри развлекательной методики, а не вероятность счастливых отношений.</p>
-                    <button type="button" class="secondary-button" id="compareAnother">Сравнить другую пару <span>↻</span></button>
+                    <p class="compat-method-note">Баллы — условная оценка по именам и знакам, а не вероятность счастливых отношений.</p>
+                    <button type="button" class="secondary-button" id="compareAnother">Сменить партнёра <span>↻</span></button>
                 </div>
-            </section>
-            <button type="button" class="secondary-button" id="newForecast">Другой вариант <span>↻</span></button>
-        </section>
-        <footer class="site-footer"><span>✦ COSMIC ORACLE</span><p>Звёзды подсказывают — выбор всегда за тобой.</p></footer>
-    </main>
-
-    <div class="scanner-overlay" id="scannerOverlay" aria-hidden="true"><div class="scanner-ring"><span>✦</span></div><p>СОЕДИНЕНИЕ СО ЗВЁЗДАМИ</p><div class="scanner-track"><span></span></div><small>Расшифровываем твою карту...</small></div>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <script src="assets/astronomy.browser.min.js"></script>
-    <script src="script.js"></script>
+    </section>
+    <section id="palm" class="panel inside" role="tabpanel" aria-labelledby="openPalm" hidden>
+      <h2>Хиромантия по фото</h2>
+      <div id="palmApp"></div>
+    </section>
+    <section id="tarot" class="panel inside" role="tabpanel" aria-labelledby="openTarot" hidden>
+      <h2>Расклад карт Таро</h2>
+      <div id="tarotApp"></div>
+    </section>
+    <noscript>Для расчётов включи JavaScript в браузере.</noscript>
+  </main>
+  <!-- Место для рекламного блока -->
+  <footer>Прогнозы и расклады — для развлечения. Решения принимаешь ты.</footer>
+  <div id="toast" role="status"></div>
+  <dialog id="about">
+    <form method="dialog"><button aria-label="Закрыть">×</button></form>
+    <h2>Как это работает</h2>
+    <p><b>Астропрогноз.</b> Приложение определяет знак по дате рождения и рассчитывает положение планет с помощью Astronomy Engine. Имя и дата помогают выбрать вариант текста.</p>
+    <p><b>Совместимость.</b> Сравниваем знаки и числа, которые в нумерологии связывают с буквами имён. Пол на баллы не влияет.</p>
+    <p><b>Хиромантия.</b> Сверь найденные складки на ладони с фото. Их форму толкуем по традиционным представлениям о линиях сердца, ума и жизни.</p>
+    <p><b>Таро.</b> Три разные карты из колоды в 78 карт подскажут, как взглянуть на ситуацию, что попробовать и к чему это может привести.</p>
+    <p>Эти практики не позволяют научно предсказывать будущее. Все расчёты выполняются на устройстве. В браузере сохраняются только данные личного прогноза.</p>
+    <button type="button" class="secondary-button" id="forget">Удалить сохранённый профиль</button>
+    <h3>Источники</h3>
+    <ul>
+      <li><a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener noreferrer">Astronomy Engine · Положение планет</a></li>
+      <li><a href="https://www.allure.com/story/palm-reading-guide-hand-lines" target="_blank" rel="noopener noreferrer">Allure · Основные линии ладони</a></li>
+      <li><a href="https://destinypalmistry.com/palmistry-guide-and-meanings-for-beginners/" target="_blank" rel="noopener noreferrer">Destiny Palmistry · Форма линий</a></li>
+      <li><a href="https://labyrinthos.co/blogs/tarot-card-meanings-list" target="_blank" rel="noopener noreferrer">Labyrinthos · Значения карт</a></li>
+      <li><a href="https://biddytarot.com/podcast/btp10-never-fail-3-card-spreads/" target="_blank" rel="noopener noreferrer">Biddy Tarot · Расклады на три карты</a></li>
+    </ul>
+  </dialog>
 </body>
 </html>
